@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /regalo
+Disallow: /asistencia
+
+Sitemap: https://jumaskincare.ar/sitemap.xml
