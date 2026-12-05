@@ -176,6 +176,7 @@
           <div class="sum-row"><span>Dónde</span><span>Fragata Argentina 2063, of. 3</span></div>
           ${t.pagada ? `<div class="sum-row"><span>Seña</span><span>Pagada ✓</span></div>` : ""}
           ${t.giftcard ? `<div class="sum-row"><span>Gift card</span><span>${t.giftcard} ✓</span></div>` : ""}
+          ${!t.pagada && !t.giftcard ? `<div class="sum-row"><span>Pago</span><span>En el gabinete, el día del turno</span></div>` : ""}
           ${t.codigo ? `<div class="sum-row"><span>Código</span><span><strong>${t.codigo}</strong></span></div>` : ""}
         </div>
         ${t.nota ? `<p class="policy">${t.nota}</p>` : ""}
@@ -311,6 +312,7 @@
       $("#sumPrice").textContent = money(bk.treat.price);
       $("#sumNote").textContent = bk.treat.note || "";
       const sena = senaInfo && senaInfo.activa && !bk.gift;
+      if ($("#payFree")) $("#payFree").hidden = !!(sena || bk.gift);
       $("#sumSenaRow").hidden = !(sena || bk.gift);
       if (bk.gift) { $("#sumSenaRow").firstElementChild.textContent = "Gift card"; $("#sumSena").textContent = bk.gift.codigo + " · saldo " + money(bk.gift.saldo); $("#sumPolicy").textContent = "El valor del tratamiento se descuenta de tu gift card el día del turno. Si no podés asistir, avisanos con más de 24 h."; }
       else if (sena) { $("#sumSenaRow").firstElementChild.textContent = "Seña para confirmar"; $("#sumSena").textContent = money(senaInfo.monto); $("#sumPolicy").textContent = senaInfo.politica; }

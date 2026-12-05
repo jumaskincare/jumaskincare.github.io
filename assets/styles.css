@@ -639,3 +639,7 @@ body.menu-open { overflow: hidden; }
   .treat-grid { grid-template-columns: repeat(4, 1fr); }
 }
 html, .home-hero { overflow-x: clip; }
+
+/* aviso de pago en la reserva */
+.policy.pay-free { color: var(--ink); background: var(--sage-soft); border-radius: 10px; padding: 10px 12px; margin: 4px 0 14px; font-size: 14px; }
+.policy.pay-free strong { color: var(--sage-deep); font-weight: 500; }
