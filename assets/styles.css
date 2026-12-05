@@ -643,3 +643,16 @@ html, .home-hero { overflow-x: clip; }
 /* aviso de pago en la reserva */
 .policy.pay-free { color: var(--ink); background: var(--sage-soft); border-radius: 10px; padding: 10px 12px; margin: 4px 0 14px; font-size: 14px; }
 .policy.pay-free strong { color: var(--sage-deep); font-weight: 500; }
+
+/* ---- ajustes 05/12: legibilidad, filtro de horarios y franja de Navidad ---- */
+:root { --ink-soft: #4a5243; }
+.policy { font-size: 14px; }
+.hint, .policy, .lead, .treat p, .faq p { font-weight: 400; }
+.foot { background: #6b7b5a; }
+.foot p, .foot li { font-weight: 400; }
+.bk-pref { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+.promo-bar { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; background: var(--sage-deep); color: #fff; font-size: 14px; font-weight: 400; padding: 9px 16px; text-decoration: none; letter-spacing: .01em; }
+.promo-bar strong { font-weight: 500; }
+.promo-bar:hover { background: #4a5840; }
+.top-row .u::after { bottom: .04em; }
+.top .top-row .brand-sub, .menu-panel .top-row .brand-sub { margin-top: 13px; }

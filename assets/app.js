@@ -58,7 +58,7 @@
                   4: [["09:00", "16:30"], ["18:00", "20:00"]], 5: [["09:00", "16:30"], ["18:00", "20:00"]], 6: [["08:00", "15:00"]], 0: [] };
   const HOLIDAYS = ["2026-11-23", "2026-12-07", "2026-12-08", "2026-12-25", "2027-01-01"];
   const STEP_MIN = 60, MAX_DAYS = 30, MIN_AHEAD_H = 1;
-  const GIFT_AMOUNTS = [30000, 50000, 80000];
+  const GIFT_AMOUNTS = [35000, 60000, 80000];
 
   /* ---------------- disponibilidad ----------------
      Con API vacía, la página funciona en modo demostración (horarios simulados).
@@ -224,15 +224,19 @@
 
   else if ($("#bkMain")) {
     const pre = new URLSearchParams(location.search).get("t");
-    const bk = { treat: bookable.find((t) => t.id === pre) || bookable[0], month: new Date(today.getFullYear(), today.getMonth(), 1), day: null, slot: null, done: false, loading: false, error: "" };
-    $("#bkTreat").innerHTML = bookable.map((t) => `<option value="${t.id}">${t.name} · ${t.dur} min · ${money(t.price)}</option>`).join("");
+    const bk = { treat: bookable.find((t) => t.id === pre) || bookable[0], month: new Date(today.getFullYear(), today.getMonth(), 1), day: null, slot: null, done: false, loading: false, error: "", pref: "all" };
+    /* filtro de horarios: cualquiera, mañana, desde las 18 h o sábados */
+    const prefOk = (day, s) => { const h = +s.label.slice(0, 2); return bk.pref === "am" ? h < 12 : bk.pref === "eve" ? h >= 18 : bk.pref === "sat" ? day.getDay() === 6 : true; };
+    const fSlots = (day) => slotsFor(day, bk.treat).filter((s) => prefOk(day, s));
+    const fCount = (day) => fSlots(day).filter((s) => s.free).length;
+    $("#bkTreat").innerHTML = bookable.map((t) => `<option value="${t.id}">${t.name} · ${money(t.price)}</option>`).join("");
     $("#bkTreat").value = bk.treat.id;
     async function refresh(force) {
       bk.loading = true; bk.error = ""; renderBooking();
       try { await loadAvail(bk.treat, force); }
       catch (e) { bk.error = "No pudimos cargar los horarios. Probá de nuevo en un momento o escribinos por WhatsApp."; }
       bk.loading = false;
-      if (bk.day && !freeCount(bk.day, bk.treat)) bk.day = null;
+      if (bk.day && !fCount(bk.day)) bk.day = null;
       if (bk.slot && !(bk.day && slotsFor(bk.day, bk.treat).some((s) => s.key === bk.slot.key && s.free))) bk.slot = null;
       renderBooking();
     }
@@ -265,6 +269,15 @@
     $("#gcCode").addEventListener("input", () => { if (bk.gift) { bk.gift = null; gcMsg("", true); renderSummary(); } });
     const preGift = new URLSearchParams(location.search).get("gc");
     if (preGift) { $("#gcHave").checked = true; $("#gcFields").hidden = false; $("#gcCode").value = preGift; checkGift(); }
+    const prefBox = $("#bkPref");
+    if (prefBox) prefBox.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pref]"); if (!b) return;
+      bk.pref = b.dataset.pref;
+      prefBox.querySelectorAll("[data-pref]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      if (bk.day && !fCount(bk.day)) bk.day = null;
+      if (bk.slot && !(bk.day && fSlots(bk.day).some((s) => s.key === bk.slot.key))) bk.slot = null;
+      renderBooking();
+    });
     $("#calPrev").addEventListener("click", () => { bk.month = new Date(bk.month.getFullYear(), bk.month.getMonth() - 1, 1); renderCal(); });
     $("#calNext").addEventListener("click", () => { bk.month = new Date(bk.month.getFullYear(), bk.month.getMonth() + 1, 1); renderCal(); });
     function renderCal() {
@@ -278,7 +291,7 @@
       const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
       for (let d = 1; d <= days; d++) {
         const day = new Date(m.getFullYear(), m.getMonth(), d);
-        const n = bk.loading ? 0 : freeCount(day, bk.treat);
+        const n = bk.loading ? 0 : fCount(day);
         const sel = bk.day && iso(bk.day) === iso(day);
         const label = fmtDay(day) + (n ? `, ${n} horarios libres` : ", sin horarios");
         html += `<button class="day${n ? " avail" : ""}${sel ? " sel" : ""}${iso(day) === iso(today) ? " today" : ""}" data-day="${iso(day)}" ${n ? "" : "disabled"} aria-label="${label}">${d}</button>`;
@@ -295,7 +308,7 @@
       if (bk.error) { box.innerHTML = ""; hint.textContent = bk.error; return; }
       if (bk.loading) { box.innerHTML = ""; hint.textContent = "Buscando horarios libres…"; return; }
       if (!bk.day) { box.innerHTML = ""; hint.textContent = "Elegí un día para ver los horarios libres."; return; }
-      const list = slotsFor(bk.day, bk.treat);
+      const list = fSlots(bk.day);
       box.innerHTML = list.map((s) => `<button class="slot" data-key="${s.key}" ${s.free ? "" : "disabled"} aria-pressed="${!!(bk.slot && bk.slot.key === s.key)}" aria-label="${s.label}${s.free ? "" : " ocupado"}">${s.label}</button>`).join("");
       hint.textContent = API ? "Solo te mostramos los horarios libres." : "Los horarios tachados ya están ocupados.";
     }

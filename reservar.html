@@ -26,6 +26,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
+<a class="promo-bar" href="/giftcard">🎁 Regalá Juma esta Navidad · <strong>Gift cards</strong> <span aria-hidden="true">→</span></a>
+
 <header class="top" id="top">
   <div class="wrap top-row">
     <button class="menu-toggle" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">
@@ -80,6 +82,12 @@
           </div>
           <div class="bk-step">
             <div class="bk-label"><span>02</span> Día</div>
+            <div class="filters bk-pref" id="bkPref" role="group" aria-label="Filtrar horarios">
+              <button type="button" class="chip" data-pref="all" aria-pressed="true">Cualquier horario</button>
+              <button type="button" class="chip" data-pref="am" aria-pressed="false">Por la mañana</button>
+              <button type="button" class="chip" data-pref="eve" aria-pressed="false">Desde las 18 h</button>
+              <button type="button" class="chip" data-pref="sat" aria-pressed="false">Sábados</button>
+            </div>
             <div class="cal-head">
               <strong id="calTitle"></strong>
               <div class="cal-nav">
