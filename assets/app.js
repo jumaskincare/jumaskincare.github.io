@@ -25,9 +25,9 @@
   };
   const TREATS = [
     /* ---- faciales ---- */
-    { id: "limpieza_primera", name: "Higiene facial profunda · primera vez", dur: 60, price: 35000, cat: "facial", icon: "leaf",
+    { id: "limpieza_primera", name: "Higiene facial profunda · primera vez", short: "Higiene facial · 1ra vez", dur: 60, price: 35000, cat: "facial", icon: "leaf",
       desc: "El punto de partida indispensable. Incluye el diagnóstico de tu piel, limpieza detallada, extracción e hidratación para descongestionarla y prepararla." },
-    { id: "limpieza_mantenimiento", name: "Higiene facial profunda · mantenimiento", dur: 60, price: 35000, cat: "facial", icon: "drop",
+    { id: "limpieza_mantenimiento", name: "Higiene facial profunda · mantenimiento", short: "Higiene · mantenimiento", dur: 60, price: 35000, cat: "facial", icon: "drop",
       desc: "Limpieza detallada, extracción e hidratación para sostener la piel en orden entre tratamientos." },
     { id: "dermapen", name: "Microneedling (Dermapen)", dur: 45, price: 45000, cat: "facial", icon: "dots",
       desc: "Estimulación de colágeno e inducción de activos para mejorar textura, firmeza, marcas y luminosidad.", note: "Requiere una higiene facial previa." },
@@ -40,13 +40,13 @@
     { id: "peeling", name: "Peelings progresivos", dur: 45, price: 45000, cat: "facial", icon: "layers",
       desc: "Renovación celular guiada para atenuar manchas, líneas finas y unificar el tono de la piel.", note: "Requiere una higiene facial previa. No depilarse 2 días antes." },
     { id: "pdrn_salmon", name: "PDRN salmón", dur: 45, price: 60000, cat: "facial", icon: "spiral",
-      desc: "Bioestimulación con PDRN de salmón para regenerar, reparar e hidratar la piel en profundidad." },
+      desc: "Bioestimulación con PDRN de salmón para regenerar, reparar e hidratar la piel en profundidad.", note: "Si es tu primera vez, te recomendamos empezar por la higiene facial con diagnóstico." },
     { id: "plasma", name: "Plasma", dur: 45, price: null, cat: "facial", icon: "spark", consult: true,
       desc: "Tratamiento regenerador que se indica según el estado de tu piel. Consultanos y Carla te asesora." },
     /* ---- modelado y corporales ---- */
     { id: "modelado", name: "Modelado y tonificación integral", dur: 60, price: null, cat: "corporal", icon: "body", consult: true,
       desc: "Protocolos diseñados para mejorar la firmeza, la elasticidad y la textura de la piel." },
-    { id: "trio_bell", name: "Trío Bell y radiofrecuencia corporal", dur: 40, price: 35000, cat: "corporal", icon: "wave",
+    { id: "trio_bell", name: "Trío Bell y radiofrecuencia corporal", short: "Trío Bell corporal", dur: 40, price: 35000, cat: "corporal", icon: "wave",
       desc: "Aparatología combinada enfocada en la reducción localizada, la flacidez y el drenaje. 2 zonas a elección.", note: "Pack de 6 sesiones: la sexta es gratis." },
     { id: "electroporacion_corporal", name: "Electroporación corporal", dur: 45, price: null, cat: "corporal", icon: "spiral", consult: true,
       desc: "Asimilación intensiva de activos reafirmantes y anticelulíticos en capas profundas." },
@@ -179,6 +179,7 @@
           ${!t.pagada && !t.giftcard ? `<div class="sum-row"><span>Pago</span><span>En el gabinete, el día del turno</span></div>` : ""}
           ${t.codigo ? `<div class="sum-row"><span>Código</span><span><strong>${t.codigo}</strong></span></div>` : ""}
         </div>
+        ${t.comentario ? `<p class="policy"><strong>Tu comentario para Carla:</strong> ${t.comentario.replace(/[<>&]/g, "")}</p>` : ""}
         ${t.nota ? `<p class="policy">${t.nota}</p>` : ""}
         <p class="policy">${API ? "Tu turno ya quedó agendado. El día anterior te escribimos por WhatsApp para recordártelo. Si necesitás cambiarlo, escribinos al 11 3903-7489." : "Esta es una demostración: el turno no se agenda."}</p>
         ${calLinks(t)}
@@ -229,7 +230,7 @@
     const prefOk = (day, s) => { const h = +s.label.slice(0, 2); return bk.pref === "am" ? h < 12 : bk.pref === "eve" ? h >= 18 : bk.pref === "sat" ? day.getDay() === 6 : true; };
     const fSlots = (day) => slotsFor(day, bk.treat).filter((s) => prefOk(day, s));
     const fCount = (day) => fSlots(day).filter((s) => s.free).length;
-    $("#bkTreat").innerHTML = bookable.map((t) => `<option value="${t.id}">${t.name} · ${money(t.price)}</option>`).join("");
+    $("#bkTreat").innerHTML = bookable.map((t) => `<option value="${t.id}">${t.short || t.name} · ${money(t.price)}</option>`).join("");
     $("#bkTreat").value = bk.treat.id;
     async function refresh(force) {
       bk.loading = true; bk.error = ""; renderBooking();
@@ -374,7 +375,7 @@
       if (!API) {
         booked.add(bk.slot.key); store.set("juma_demo_booked", [...booked]);
         bk.done = true;
-        $("#bkSide").innerHTML = doneHTML({ nombre: name, tratamiento: bk.treat.name, fecha: iso(bk.day), hora: bk.slot.label, dur: bk.treat.dur, nota: bk.treat.note });
+        $("#bkSide").innerHTML = doneHTML({ nombre: name, tratamiento: bk.treat.name, fecha: iso(bk.day), hora: bk.slot.label, dur: bk.treat.dur, nota: bk.treat.note, comentario: $("#bkNote").value.trim() });
         renderCal(); renderSlots(); lockForm(); toast("Turno reservado (demo)"); return;
       }
       const btn = $("#bkConfirm");
@@ -390,7 +391,7 @@
         if (j.ok && j.estado === "pendiente" && j.pago) { showPay(j, name); return; }
         if (j.ok) {
           bk.done = true;
-          $("#bkSide").innerHTML = doneHTML({ nombre: name, tratamiento: bk.treat.name, fecha: iso(bk.day), hora: bk.slot.label, dur: bk.treat.dur, codigo: j.codigo, nota: bk.treat.note, giftcard: j.giftcard });
+          $("#bkSide").innerHTML = doneHTML({ nombre: name, tratamiento: bk.treat.name, fecha: iso(bk.day), hora: bk.slot.label, dur: bk.treat.dur, codigo: j.codigo, nota: bk.treat.note, giftcard: j.giftcard, comentario: $("#bkNote").value.trim() });
           lockForm(); toast("¡Turno reservado!"); return;
         }
         if (j.gift) { bk.gift = null; gcMsg(j.error, false); }

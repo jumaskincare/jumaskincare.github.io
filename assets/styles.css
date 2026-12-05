@@ -656,3 +656,4 @@ html, .home-hero { overflow-x: clip; }
 .promo-bar:hover { background: #4a5840; }
 .top-row .u::after { bottom: .04em; }
 .top .top-row .brand-sub, .menu-panel .top-row .brand-sub { margin-top: 13px; }
+@media (max-width: 480px) { #bkTreat { font-size: 15px; } }
