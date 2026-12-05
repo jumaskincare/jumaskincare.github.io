@@ -327,7 +327,7 @@
       const sena = senaInfo && senaInfo.activa && !bk.gift;
       if ($("#payFree")) $("#payFree").hidden = !!(sena || bk.gift);
       $("#sumSenaRow").hidden = !(sena || bk.gift);
-      if (bk.gift) { $("#sumSenaRow").firstElementChild.textContent = "Gift card"; $("#sumSena").textContent = bk.gift.codigo + " · saldo " + money(bk.gift.saldo); $("#sumPolicy").textContent = "El valor del tratamiento se descuenta de tu gift card el día del turno. Si no podés asistir, avisanos con más de 24 h."; }
+      if (bk.gift) { $("#sumSenaRow").firstElementChild.textContent = "Gift card"; $("#sumSena").textContent = bk.gift.codigo + " · saldo " + money(bk.gift.saldo); $("#sumPolicy").textContent = "El valor del tratamiento se descuenta de tu gift card el día del turno. Si necesitás cambiar o cancelar tu turno, escribinos por WhatsApp."; }
       else if (sena) { $("#sumSenaRow").firstElementChild.textContent = "Seña para confirmar"; $("#sumSena").textContent = money(senaInfo.monto); $("#sumPolicy").textContent = senaInfo.politica; }
       const btn = $("#bkConfirm");
       if (!bk.sending) btn.textContent = bk.gift ? "Confirmar turno con gift card" : sena ? "Continuar al pago de la seña" : "Confirmar turno";
